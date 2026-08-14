@@ -1,6 +1,5 @@
 # agents/invoice_parser/gmail_mcp.py — Gmail MCP client wrapper
 import os
-import json
 import httpx
 from typing import Optional, List, Dict, Any
 
