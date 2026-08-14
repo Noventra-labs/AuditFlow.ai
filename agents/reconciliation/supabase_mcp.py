@@ -1,8 +1,7 @@
 # agents/reconciliation/supabase_mcp.py — Supabase MCP client wrapper
 import os
-import json
 import httpx
-from typing import Optional, List, Dict, Any
+from typing import List, Dict, Any
 
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
