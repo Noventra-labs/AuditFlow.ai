@@ -1,6 +1,5 @@
 # agents/invoice_parser/parser.py — Claude vision extraction logic
 import json
-import base64
 from typing import Dict, Any, Optional, Tuple
 
 from google import genai
