@@ -1,11 +1,10 @@
 # agents/invoice_parser/main.py — Invoice Parser Agent entry point
 import os
 import json
-import asyncio
-from uuid import uuid4
-from datetime import datetime
 
+from uuid import uuid4
 import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 
 from agents.base_agent import BaseFinanceAgent
@@ -35,15 +34,17 @@ class InvoiceParserAgent(BaseFinanceAgent):
         # Determine source and extract invoice data
         source = payload.get("source", "upload")
         parsed_data = {}
-
         if source == "gmail":
             # Fetch from Gmail MCP
             message_id = payload.get("message_id")
             if message_id:
                 attachment_id = payload.get("attachment_id")
                 if attachment_id:
-                    attachment = await self.gmail.get_attachment(message_id, attachment_id)
+                    attachment = await self.gmail.get_attachment(
+                        message_id, attachment_id
+                    )
                     import base64
+
                     file_bytes = base64.b64decode(attachment.get("data", ""))
                     parsed_data, tokens = await extract_invoice_from_image(
                         self.claude, file_bytes, "application/pdf"
@@ -77,15 +78,18 @@ class InvoiceParserAgent(BaseFinanceAgent):
                     self.claude, text_content
                 )
                 total_tokens += tokens
-
         # Validate against known vendors in Supabase
         vendor_name = parsed_data.get("vendor_name")
         vendor_match = None
         if vendor_name:
             try:
-                resp = self.supabase.table("vendors").select("*").eq(
-                    "company_id", task.company_id
-                ).ilike("name", f"%{vendor_name}%").execute()
+                resp = (
+                    self.supabase.table("vendors")
+                    .select("*")
+                    .eq("company_id", task.company_id)
+                    .ilike("name", f"%{vendor_name}%")
+                    .execute()
+                )
                 if resp.data:
                     vendor_match = resp.data[0]
                     parsed_data["vendor_id"] = vendor_match["id"]
@@ -111,7 +115,6 @@ class InvoiceParserAgent(BaseFinanceAgent):
             "raw_json": parsed_data,
             "parsed_by_agent": self.AGENT_NAME,
         }
-
         try:
             self.supabase.table("invoices").upsert(invoice_record).execute()
             self.logger.info(f"Invoice {invoice_id} saved to Supabase")
