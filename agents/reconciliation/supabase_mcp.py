@@ -1,10 +1,11 @@
 # agents/reconciliation/supabase_mcp.py — Supabase MCP client wrapper
 import os
-import json
+
 import httpx
-from typing import Optional, List, Dict, Any
+from typing import List, Dict, Any
 
 import sys
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 
 from shared.logging_utils import get_logger
@@ -19,7 +20,9 @@ class SupabaseMCPClient:
     """
 
     def __init__(self):
-        self.mcp_endpoint = os.environ.get("SUPABASE_MCP_ENDPOINT", "http://localhost:3002")
+        self.mcp_endpoint = os.environ.get(
+            "SUPABASE_MCP_ENDPOINT", "http://localhost:3002"
+        )
 
     async def query_database(
         self, table: str, filters: Dict[str, Any] = None, limit: int = 100
@@ -33,9 +36,7 @@ class SupabaseMCPClient:
             response.raise_for_status()
             return response.json().get("data", [])
 
-    async def insert_record(
-        self, table: str, record: Dict[str, Any]
-    ) -> Dict[str, Any]:
+    async def insert_record(self, table: str, record: Dict[str, Any]) -> Dict[str, Any]:
         """Insert a record via Supabase MCP."""
         async with httpx.AsyncClient(timeout=15) as client:
             response = await client.post(
