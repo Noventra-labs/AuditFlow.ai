@@ -1,12 +1,12 @@
 # agents/invoice_parser/parser.py — Claude vision extraction logic
 import json
-import base64
-from typing import Dict, Any, Optional, Tuple
+from typing import Dict, Any, Tuple
 
 from google import genai
 from google.genai import types
 
-import sys, os
+import os
+import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 
 from agents.invoice_parser.prompts import INVOICE_PARSER_SYSTEM_PROMPT
